@@ -26,7 +26,7 @@ jobs:
         shell: msys2 {0}
         run: |
           make clean
-          make CFLAGS='-Os -s -Wall -Wextra -Werror -nostdlib -ffreestanding -fno-ident -fno-asynchronous-unwind-tables -ffunction-sections -fdata-sections'
+          make CC=gcc WINDRES=windres CFLAGS='-Os -s -Wall -Wextra -Werror -nostdlib -ffreestanding -fno-ident -fno-asynchronous-unwind-tables -ffunction-sections -fdata-sections'
           size=$(stat -c %s themetray.exe)
           test "$size" -le 32768
           objdump -p themetray.exe | grep 'DLL Name' | sed 's/^.*DLL Name: //' > imports.txt
