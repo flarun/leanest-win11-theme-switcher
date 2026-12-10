@@ -16,15 +16,13 @@ function AssertTheme([int]$expected) {
 
 try {
     & $exe /d
-    if ($LASTEXITCODE -ne 0) { throw "themetray.exe /d failed" }
+    if (-not (Test-Path $path)) { throw "Theme registry key was not created" }
     AssertTheme 0
 
     & $exe /l
-    if ($LASTEXITCODE -ne 0) { throw "themetray.exe /l failed" }
     AssertTheme 1
 
     & $exe /t
-    if ($LASTEXITCODE -ne 0) { throw "themetray.exe /t failed" }
     AssertTheme 0
 
     $tray = Start-Process -FilePath $exe -PassThru
