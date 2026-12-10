@@ -1,0 +1,16 @@
+# Winget manifest template.
+# Replace 0.1.0 and URL values with the assets for the matching release.
+PackageIdentifier: Flarun.LeanestWin11ThemeSwitcher
+PackageVersion: 0.1.0
+PackageLocale: en-US
+Publisher: Flavius Runceanu
+PackageName: leanest-win11-theme-switcher
+License: MIT
+ShortDescription: A tiny Windows 11 light/dark theme switcher
+ManifestType: singleton
+ManifestVersion: 1.6.0
+Installers:
+  - Architecture: x64
+    InstallerType: zip
+    InstallerUrl: https://github.com/flarun/leanest-win11-theme-switcher/releases/download/v0.1.0/themetray-v0.1.0-x64.zip
+    InstallerSha256: REPLACE_WITH_SHA256
