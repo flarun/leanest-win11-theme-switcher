@@ -15,14 +15,17 @@ function AssertTheme([int]$expected) {
 }
 
 try {
-    & $exe /d
+    (Start-Process -FilePath $exe -ArgumentList "/d" -Wait -PassThru).ExitCode | Out-Null
+    Start-Sleep -Milliseconds 300
     if (-not (Test-Path $path)) { throw "Theme registry key was not created" }
     AssertTheme 0
 
-    & $exe /l
+    (Start-Process -FilePath $exe -ArgumentList "/l" -Wait -PassThru).ExitCode | Out-Null
+    Start-Sleep -Milliseconds 300
     AssertTheme 1
 
-    & $exe /t
+    (Start-Process -FilePath $exe -ArgumentList "/t" -Wait -PassThru).ExitCode | Out-Null
+    Start-Sleep -Milliseconds 300
     AssertTheme 0
 
     $tray = Start-Process -FilePath $exe -PassThru
