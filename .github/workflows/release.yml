@@ -1,0 +1,65 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*.*.*"
+
+permissions:
+  contents: write
+  attestations: write
+  id-token: write
+
+jobs:
+  build-release:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+
+      - uses: msys2/setup-msys2@3c51bf698df1e37b2261f53cb67797b97761185c
+        with:
+          msystem: mingw64
+          update: true
+          install: mingw-w64-x86_64-gcc mingw-w64-x86_64-binutils make
+
+      - name: Build and verify
+        shell: msys2 {0}
+        run: |
+          make clean
+          make CFLAGS='-Os -s -Wall -Wextra -Werror -nostdlib -ffreestanding -fno-ident -fno-asynchronous-unwind-tables -ffunction-sections -fdata-sections'
+          size=$(stat -c %s themetray.exe)
+          test "$size" -le 32768
+          objdump -p themetray.exe | grep 'DLL Name' | sed 's/^.*DLL Name: //' > imports.txt
+          sort -u imports.txt
+          test "$(sort -u imports.txt | tr '\n' ' ')" = "ADVAPI32.dll KERNEL32.dll SHELL32.dll USER32.dll "
+          mkdir dist
+
+      - name: Smoke test
+        shell: pwsh
+        run: powershell -ExecutionPolicy Bypass -File tests/smoke.ps1
+
+      - name: Package
+        shell: pwsh
+        run: |
+          $version = (Get-Content VERSION -Raw).Trim()
+          $archive = "dist/themetray-v${version}-x64.zip"
+          Compress-Archive -Path themetray.exe,README.md,LICENSE -DestinationPath $archive
+          Copy-Item themetray.exe dist/themetray.exe
+          $old = Get-Location
+          Set-Location dist
+          Get-FileHash themetray.exe,themetray-v${version}-x64.zip -Algorithm SHA256 |
+            ForEach-Object { "{0}  {1}" -f $_.Hash, $_.Path.Replace((Get-Location).Path + "\", "") } |
+            Set-Content SHA256SUMS.txt
+          Set-Location $old
+
+      - uses: actions/attest-build-provenance@e8998f949152b193b063cb0ec769d69d929409be
+        with:
+          subject-path: dist/*
+
+      - uses: softprops/action-gh-release@3bb12739c298aeb8a4eeaf626c5b8d85266b0e65
+        with:
+          generate_release_notes: true
+          files: |
+            dist/themetray.exe
+            dist/themetray-v*.zip
+            dist/SHA256SUMS.txt

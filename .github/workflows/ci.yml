@@ -1,0 +1,49 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  windows-x64:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+
+      - uses: msys2/setup-msys2@3c51bf698df1e37b2261f53cb67797b97761185c
+        with:
+          msystem: mingw64
+          update: true
+          install: mingw-w64-x86_64-gcc mingw-w64-x86_64-binutils make
+
+      - name: Build and size-check
+        shell: msys2 {0}
+        run: |
+          make clean
+          make CFLAGS='-Os -s -Wall -Wextra -Werror -nostdlib -ffreestanding -fno-ident -fno-asynchronous-unwind-tables -ffunction-sections -fdata-sections'
+          size=$(stat -c %s themetray.exe)
+          test "$size" -le 32768
+          printf 'Exe size: %s bytes\n' "$size" >> "$GITHUB_STEP_SUMMARY"
+          objdump -p themetray.exe | grep 'DLL Name' | sed 's/^.*DLL Name: //' > imports.txt
+          cat imports.txt
+          test "$(sort -u imports.txt | tr '\n' ' ')" = "ADVAPI32.dll KERNEL32.dll SHELL32.dll USER32.dll "
+          sha256sum themetray.exe
+
+      - name: Smoke test
+        shell: pwsh
+        run: |
+          powershell -ExecutionPolicy Bypass -File tests/smoke.ps1
+
+      - name: Upload executable
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: themetray-x64
+          path: themetray.exe

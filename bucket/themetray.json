@@ -1,0 +1,13 @@
+{
+  "version": "0.1.0",
+  "description": "Tiny Windows 11 light/dark theme switcher",
+  "homepage": "https://github.com/flarun/leanest-win11-theme-switcher",
+  "license": "MIT",
+  "architecture": {
+    "64bit": {
+      "url": "https://github.com/flarun/leanest-win11-theme-switcher/releases/download/v0.1.0/themetray-v0.1.0-x64.zip",
+      "hash": "REPLACE_WITH_SHA256"
+    }
+  },
+  "bin": "themetray.exe"
+}
